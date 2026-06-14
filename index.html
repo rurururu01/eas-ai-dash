@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Data Visualization Dashboard</title>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap"
+    rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            pastel: {
+              green: '#a8e6cf',
+              lime: '#dcedc1',
+              orange: '#ffd3b6',
+              pink: '#ffaaa5',
+              red: '#ff8b94',
+              blue: '#a4c8f0'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background-image: url('./bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    /* Custom Scrollbar for dark theme */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Glassmorphism Utilities */
+    .glass-card {
+      background: rgba(15, 15, 15, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+  </style>
+</head>
+
+<body
+  class="bg-black text-slate-300 font-sans antialiased min-h-screen relative overflow-x-hidden selection:bg-pastel-green/30">
+  <!-- Ambient Glows -->
+  <div
+    class="fixed top-[-15%] left-[-10%] w-[50%] h-[50%] rounded-full bg-pastel-blue/10 blur-[120px] pointer-events-none">
+  </div>
+  <div
+    class="fixed bottom-[-15%] right-[-10%] w-[50%] h-[50%] rounded-full bg-pastel-pink/10 blur-[120px] pointer-events-none">
+  </div>
+
+  <!-- Navbar -->
+  <nav class="glass-card border-b border-white/5 px-8 py-5 flex justify-between items-center sticky top-0 z-50">
+    <div class="flex items-center gap-3">
+      <div class="p-2 bg-gradient-to-br from-pastel-green to-pastel-blue rounded-lg shadow-lg shadow-pastel-green/20">
+        <i data-lucide="bar-chart-2" class="text-white w-6 h-6"></i>
+      </div>
+      <h1
+        class="text-2xl font-display font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pastel-green to-pastel-blue">
+        Eksekutif Analytic
+      </h1>
+    </div>
+  </nav>
+  <!-- Removed API Key Input for automatic AI processing -->
+  </nav>
+
+  <main class="p-6 md:p-8 space-y-6 max-w-[1600px] mx-auto relative z-10">
+
+    <!-- TOP ROW: Filter Panel -->
+    <section class="glass-card p-6 rounded-2xl">
+      <div class="flex items-center gap-2 mb-4">
+        <i data-lucide="filter" class="text-slate-400 w-4 h-4"></i>
+        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Data Filters</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Year</label>
+          <select id="filterYear" onchange="updateDashboard()"
+            class="glass-input text-sm rounded-xl focus:ring-2 focus:ring-pastel-green focus:border-pastel-green outline-none block w-full p-2.5 text-white transition-all">
+            <option value="All" class="bg-slate-900 text-slate-100">All Years</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Category</label>
+          <select id="filterCategory" onchange="updateDashboard()"
+            class="glass-input text-sm rounded-xl focus:ring-2 focus:ring-pastel-green focus:border-pastel-green outline-none block w-full p-2.5 text-white transition-all">
+            <option value="All" class="bg-slate-900 text-slate-100">All Categories</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Sub-Category</label>
+          <select id="filterSubCategory" onchange="updateDashboard()"
+            class="glass-input text-sm rounded-xl focus:ring-2 focus:ring-pastel-green focus:border-pastel-green outline-none block w-full p-2.5 text-white transition-all">
+            <option value="All" class="bg-slate-900 text-slate-100">All Sub-Categories</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Segment</label>
+          <select id="filterSegment" onchange="updateDashboard()"
+            class="glass-input text-sm rounded-xl focus:ring-2 focus:ring-pastel-green focus:border-pastel-green outline-none block w-full p-2.5 text-white transition-all">
+            <option value="All" class="bg-slate-900 text-slate-100">All Segments</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Country / Region</label>
+          <select id="filterCountry" onchange="updateDashboard()"
+            class="glass-input text-sm rounded-xl focus:ring-2 focus:ring-pastel-green focus:border-pastel-green outline-none block w-full p-2.5 text-white transition-all">
+            <option value="All" class="bg-slate-900 text-slate-100">All Countries</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div
+        class="glass-card p-6 rounded-2xl hover:-translate-y-1 hover:shadow-2xl hover:shadow-pastel-green/10 transition-all duration-300">
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 class="text-slate-400 text-sm font-medium">Total Sales</h3>
+            <p class="text-2xl xl:text-3xl font-display font-bold mt-2 text-white truncate" id="kpiSales">$0.00</p>
+          </div>
+          <div class="p-2 bg-pastel-green/10 rounded-lg"><i data-lucide="dollar-sign"
+              class="text-pastel-green w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+      <div
+        class="glass-card p-6 rounded-2xl hover:-translate-y-1 hover:shadow-2xl hover:shadow-pastel-blue/10 transition-all duration-300">
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 class="text-slate-400 text-sm font-medium">Total Profit</h3>
+            <p class="text-2xl xl:text-3xl font-display font-bold mt-2 text-white truncate" id="kpiProfit">$0.00</p>
+          </div>
+          <div class="p-2 bg-pastel-blue/10 rounded-lg"><i data-lucide="trending-up"
+              class="text-pastel-blue w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+      <div
+        class="glass-card p-6 rounded-2xl hover:-translate-y-1 hover:shadow-2xl hover:shadow-pastel-lime/10 transition-all duration-300">
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 class="text-slate-400 text-sm font-medium">Profit Margin</h3>
+            <p class="text-2xl xl:text-3xl font-display font-bold mt-2 text-white truncate" id="kpiMargin">0.00%</p>
+          </div>
+          <div class="p-2 bg-pastel-lime/10 rounded-lg"><i data-lucide="pie-chart" class="text-pastel-lime w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+      <div
+        class="glass-card p-6 rounded-2xl hover:-translate-y-1 hover:shadow-2xl hover:shadow-purple-500/10 transition-all duration-300">
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 class="text-slate-400 text-sm font-medium">Total Quantity</h3>
+            <p class="text-2xl xl:text-3xl font-display font-bold mt-2 text-white truncate" id="kpiQty">0</p>
+          </div>
+          <div class="p-2 bg-purple-500/10 rounded-lg"><i data-lucide="package" class="text-purple-400 w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Dashboard Split Layout -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+      <!-- Left Column (Main Charts & Tableau) -->
+      <div class="xl:col-span-2 space-y-6">
+
+        <!-- Charts Area -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Chart 1: Monthly Trend -->
+          <div
+            class="glass-card p-6 rounded-2xl hover:shadow-2xl hover:shadow-pastel-green/10 transition-all duration-300">
+            <div class="flex items-center gap-2 mb-6">
+              <i data-lucide="line-chart" class="text-pastel-green w-5 h-5"></i>
+              <h3 class="text-lg font-display font-semibold text-slate-200">Tren Sales & Profit Bulanan</h3>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="monthlyTrendChart"></canvas>
+            </div>
+          </div>
+          <!-- Chart 2: Sub-Category Volume -->
+          <div
+            class="glass-card p-6 rounded-2xl hover:shadow-2xl hover:shadow-pastel-green/10 transition-all duration-300">
+            <div class="flex items-center gap-2 mb-6">
+              <i data-lucide="bar-chart" class="text-pastel-green w-5 h-5"></i>
+              <h3 class="text-lg font-display font-semibold text-slate-200">Volume Penjualan ($) Berdasarkan
+                Sub-Kategori</h3>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="subCatVolumeChart"></canvas>
+            </div>
+          </div>
+          <!-- Chart 3: Scatter Sales vs Profit -->
+          <div
+            class="glass-card p-6 rounded-2xl hover:shadow-2xl hover:shadow-pastel-blue/10 transition-all duration-300">
+            <div class="flex items-center gap-2 mb-6">
+              <i data-lucide="scatter-chart" class="text-pastel-blue w-5 h-5"></i>
+              <h3 class="text-lg font-display font-semibold text-slate-200">Hubungan Sales vs Profit</h3>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="scatterSalesProfitChart"></canvas>
+            </div>
+          </div>
+          <!-- Chart 4: Profitability by Region -->
+          <div
+            class="glass-card p-6 rounded-2xl hover:shadow-2xl hover:shadow-pastel-lime/10 transition-all duration-300">
+            <div class="flex items-center gap-2 mb-6">
+              <i data-lucide="map" class="text-pastel-lime w-5 h-5"></i>
+              <h3 class="text-lg font-display font-semibold text-slate-200">Profitability Berdasarkan Wilayah</h3>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="regionProfitChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tableau Embed Slot -->
+        <section
+          class="glass-card p-6 rounded-2xl border-dashed border-2 border-slate-700/50 hover:border-pastel-green/50 transition-colors">
+          <div class="flex items-center gap-2 mb-4">
+            <i data-lucide="layout-dashboard" class="text-slate-400 w-5 h-5"></i>
+            <h3 class="text-lg font-display font-semibold text-slate-200">Complementary Dashboard (Tableau)</h3>
+          </div>
+          <div class="w-full bg-black/20 rounded-xl flex flex-col items-center justify-center text-center overflow-hidden">
+            <div class='tableauPlaceholder' id='viz1781454989826' style='position: relative; width: 100%; height: 100%; min-height: 854px;'><noscript><a href='#'><img alt='Dashboard 1 ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;da&#47;dashboardsales_17814472618360&#47;Dashboard1&#47;1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='dashboardsales_17814472618360&#47;Dashboard1' /><param name='tabs' value='no' /><param name='toolbar' value='yes' /><param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;da&#47;dashboardsales_17814472618360&#47;Dashboard1&#47;1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /></object></div>                <script type='text/javascript'>                    var divElement = document.getElementById('viz1781454989826');                    var vizElement = divElement.getElementsByTagName('object')[0];                    if ( divElement.offsetWidth > 800 ) { vizElement.style.width='100%';vizElement.style.height='854px';} else if ( divElement.offsetWidth > 500 ) { vizElement.style.width='100%';vizElement.style.height='854px';} else { vizElement.style.width='100%';vizElement.style.height='1877px';}                     var scriptElement = document.createElement('script');                    scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';                    vizElement.parentNode.insertBefore(scriptElement, vizElement);                </script>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column (Sidebar: Narrative, Story, Anomalies, AI) -->
+      <div class="xl:col-span-1 space-y-6">
+
+        <!-- Narrative & Story -->
+        <section class="glass-card p-6 rounded-2xl">
+          <div class="mb-5 text-center md:text-left">
+            <h2 id="narrative-title"
+              class="text-2xl font-display font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pastel-green via-pastel-blue to-pastel-blue animate-pulse">
+              Menganalisis data...
+            </h2>
+          </div>
+
+          <div class="space-y-4">
+            <div
+              class="bg-black/20 p-4 rounded-xl border border-pastel-blue/10 hover:border-pastel-blue/30 transition-all relative overflow-hidden group">
+              <div class="absolute top-0 left-0 w-1 h-full bg-pastel-blue"></div>
+              <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="info" class="text-pastel-blue w-4 h-4"></i>
+                <h3 class="text-pastel-blue text-xs font-bold uppercase tracking-widest">Setup</h3>
+              </div>
+              <p id="setup-text" class="text-sm text-slate-300 leading-relaxed font-light">Memuat...</p>
+            </div>
+            <div
+              class="bg-black/20 p-4 rounded-xl border border-pastel-pink/10 hover:border-pastel-pink/30 transition-all relative overflow-hidden group">
+              <div class="absolute top-0 left-0 w-1 h-full bg-pastel-pink"></div>
+              <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="alert-triangle" class="text-pastel-pink w-4 h-4"></i>
+                <h3 class="text-pastel-pink text-xs font-bold uppercase tracking-widest">Conflict</h3>
+              </div>
+              <p id="conflict-text" class="text-sm text-slate-300 leading-relaxed font-light">Memuat...</p>
+            </div>
+            <div
+              class="bg-black/20 p-4 rounded-xl border border-pastel-lime/10 hover:border-pastel-lime/30 transition-all relative overflow-hidden group">
+              <div class="absolute top-0 left-0 w-1 h-full bg-pastel-lime"></div>
+              <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="lightbulb" class="text-pastel-lime w-4 h-4"></i>
+                <h3 class="text-pastel-lime text-xs font-bold uppercase tracking-widest">Resolution</h3>
+              </div>
+              <p id="resolution-text" class="text-sm text-slate-300 leading-relaxed font-light">Memuat...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Anomalies Area -->
+        <section class="glass-card p-6 rounded-2xl relative overflow-hidden border-pastel-pink/20">
+          <div class="absolute top-0 right-0 p-8 opacity-5"><i data-lucide="alert-octagon"
+              class="w-32 h-32 text-pastel-pink"></i></div>
+          <h3 class="text-lg font-display font-semibold mb-3 text-pastel-pink flex items-center gap-2 relative z-10">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i> Anomaly Alerts
+          </h3>
+
+          <!-- Legend -->
+          <div class="flex items-center gap-4 mb-5 relative z-10 text-xs text-slate-400">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500"></span> Severe</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500"></span> Warning</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-500"></span> Info</div>
+          </div>
+
+          <div id="anomaly-list" class="space-y-3 relative z-10 max-h-[300px] overflow-y-auto pr-2">
+            <p class="text-sm text-slate-400">Mendeteksi anomali...</p>
+          </div>
+          <div id="ai-narration-output"
+            class="mt-5 p-4 bg-black/20 rounded-xl text-sm text-slate-300 hidden relative z-10 border border-white/5 backdrop-blur-sm">
+          </div>
+        </section>
+
+        <!-- AI Insight Box (Chat Mode) -->
+        <section
+          class="glass-card p-6 rounded-2xl border border-pastel-green/30 shadow-[0_0_30px_rgba(168,230,207,0.15)] relative overflow-hidden group flex flex-col"
+          style="height: 600px;">
+          <div
+            class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-pastel-green to-pastel-lime group-hover:w-2 transition-all">
+          </div>
+          <div class="flex items-center justify-between mb-4 pl-2">
+            <h3 class="text-xl font-display font-bold flex items-center gap-3">
+              <i data-lucide="bot" class="text-pastel-green w-6 h-6"></i>
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-pastel-green to-pastel-blue">tanya adit</span>
+            </h3>
+          </div>
+
+          <!-- Chat Messages Area -->
+          <div id="aiChatArea" class="flex-1 overflow-y-auto pl-2 pr-4 space-y-4 mb-4 flex flex-col">
+            <div id="aiLoading" class="hidden py-10 flex flex-col items-center justify-center space-y-4">
+              <div class="w-10 h-10 border-4 border-pastel-green/20 border-t-pastel-green rounded-full animate-spin"></div>
+              <p class="text-sm font-medium text-pastel-green animate-pulse tracking-wide text-center">Menganalisis pola dan<br>menghasilkan insight...</p>
+            </div>
+          </div>
+
+          <!-- Input Area -->
+          <div class="flex flex-col gap-2 mt-auto pl-2">
+            <input type="text" id="aiChatInput" placeholder="Tanya tentang data..."
+              class="w-full glass-input rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-pastel-green"
+              onkeypress="if(event.key === 'Enter') sendChatMessage()">
+            <button onclick="sendChatMessage()"
+              class="w-full bg-gradient-to-r from-pastel-green to-pastel-blue text-black font-semibold rounded-xl px-4 py-3 hover:opacity-90 transition-all flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i> Kirim
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+
+  <!-- App Logic -->
+  <script src="config.js"></script>
+  <script src="aiInsight.js"></script>
+  <script src="anomalyDetector.js"></script>
+  <script src="storyEngine.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+
+</html>
