@@ -114,6 +114,21 @@
 
   <main class="p-6 md:p-8 space-y-6 max-w-[1600px] mx-auto relative z-10">
 
+    <!-- Tabs Navigation -->
+    <div class="flex flex-wrap gap-3 mb-6 border-b border-white/10 pb-4">
+      <button onclick="switchTab('main')" id="tabBtnMain"
+        class="px-6 py-2.5 rounded-xl font-display font-semibold text-sm transition-all bg-gradient-to-r from-pastel-green to-pastel-blue text-black shadow-lg shadow-pastel-green/20 flex items-center gap-2">
+        <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Main Analytics
+      </button>
+      <button onclick="switchTab('tableau')" id="tabBtnTableau"
+        class="px-6 py-2.5 rounded-xl font-display font-semibold text-sm transition-all glass-card hover:bg-white/10 text-slate-300 flex items-center gap-2 border border-transparent hover:border-white/10">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Tableau Dashboard
+      </button>
+    </div>
+
+    <!-- MAIN VIEW -->
+    <div id="viewMain" class="space-y-6">
+
     <!-- TOP ROW: Filter Panel -->
     <section class="glass-card p-6 rounded-2xl">
       <div class="flex items-center gap-2 mb-4">
@@ -216,7 +231,7 @@
       <div class="xl:col-span-2 space-y-6">
 
         <!-- Charts Area -->
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section class="grid grid-cols-1 gap-6">
           <!-- Chart 1: Monthly Trend -->
           <div
             class="glass-card p-6 rounded-2xl hover:shadow-2xl hover:shadow-pastel-green/10 transition-all duration-300">
@@ -224,7 +239,7 @@
               <i data-lucide="line-chart" class="text-pastel-green w-5 h-5"></i>
               <h3 class="text-lg font-display font-semibold text-slate-200">Tren Sales & Profit Bulanan</h3>
             </div>
-            <div class="relative h-72 w-full">
+            <div class="relative h-96 w-full">
               <canvas id="monthlyTrendChart"></canvas>
             </div>
           </div>
@@ -236,7 +251,7 @@
               <h3 class="text-lg font-display font-semibold text-slate-200">Volume Penjualan ($) Berdasarkan
                 Sub-Kategori</h3>
             </div>
-            <div class="relative h-72 w-full">
+            <div class="relative h-96 w-full">
               <canvas id="subCatVolumeChart"></canvas>
             </div>
           </div>
@@ -247,7 +262,7 @@
               <i data-lucide="scatter-chart" class="text-pastel-blue w-5 h-5"></i>
               <h3 class="text-lg font-display font-semibold text-slate-200">Hubungan Sales vs Profit</h3>
             </div>
-            <div class="relative h-72 w-full">
+            <div class="relative h-80 w-full">
               <canvas id="scatterSalesProfitChart"></canvas>
             </div>
           </div>
@@ -258,23 +273,13 @@
               <i data-lucide="map" class="text-pastel-lime w-5 h-5"></i>
               <h3 class="text-lg font-display font-semibold text-slate-200">Profitability Berdasarkan Wilayah</h3>
             </div>
-            <div class="relative h-72 w-full">
+            <div class="relative h-80 w-full">
               <canvas id="regionProfitChart"></canvas>
             </div>
           </div>
         </section>
 
-        <!-- Tableau Embed Slot -->
-        <section
-          class="glass-card p-6 rounded-2xl border-dashed border-2 border-slate-700/50 hover:border-pastel-green/50 transition-colors">
-          <div class="flex items-center gap-2 mb-4">
-            <i data-lucide="layout-dashboard" class="text-slate-400 w-5 h-5"></i>
-            <h3 class="text-lg font-display font-semibold text-slate-200">Complementary Dashboard (Tableau)</h3>
-          </div>
-          <div class="w-full bg-black/20 rounded-xl flex flex-col items-center justify-center text-center overflow-hidden">
-            <div class='tableauPlaceholder' id='viz1781454989826' style='position: relative; width: 100%; height: 100%; min-height: 854px;'><noscript><a href='#'><img alt='Dashboard 1 ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;da&#47;dashboardsales_17814472618360&#47;Dashboard1&#47;1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='dashboardsales_17814472618360&#47;Dashboard1' /><param name='tabs' value='no' /><param name='toolbar' value='yes' /><param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;da&#47;dashboardsales_17814472618360&#47;Dashboard1&#47;1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /></object></div>                <script type='text/javascript'>                    var divElement = document.getElementById('viz1781454989826');                    var vizElement = divElement.getElementsByTagName('object')[0];                    if ( divElement.offsetWidth > 800 ) { vizElement.style.width='100%';vizElement.style.height='854px';} else if ( divElement.offsetWidth > 500 ) { vizElement.style.width='100%';vizElement.style.height='854px';} else { vizElement.style.width='100%';vizElement.style.height='1877px';}                     var scriptElement = document.createElement('script');                    scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';                    vizElement.parentNode.insertBefore(scriptElement, vizElement);                </script>
-          </div>
-        </section>
+
 
       </div>
 
@@ -380,6 +385,39 @@
 
       </div>
     </div>
+    </div> <!-- END OF MAIN VIEW -->
+
+    <!-- TABLEAU VIEW -->
+    <div id="viewTableau" class="hidden space-y-6">
+      <section class="glass-card p-4 md:p-8 rounded-2xl border border-white/5 shadow-2xl flex justify-center">
+        <div class="w-full max-w-[1400px] bg-white rounded-xl flex flex-col items-center justify-center text-center overflow-hidden shadow-inner">
+          <div class='tableauPlaceholder' id='viz1781454989826' style='position: relative; width: 100%; height: 100%; min-height: 854px;'><noscript><a href='#'><img alt='Dashboard 1 ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;da&#47;dashboardsales_17814472618360&#47;Dashboard1&#47;1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='dashboardsales_17814472618360&#47;Dashboard1' /><param name='tabs' value='no' /><param name='toolbar' value='yes' /><param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;da&#47;dashboardsales_17814472618360&#47;Dashboard1&#47;1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /></object></div>                <script type='text/javascript'>                    var divElement = document.getElementById('viz1781454989826');                    var vizElement = divElement.getElementsByTagName('object')[0];                    if ( divElement.offsetWidth > 800 ) { vizElement.style.width='100%';vizElement.style.height='854px';} else if ( divElement.offsetWidth > 500 ) { vizElement.style.width='100%';vizElement.style.height='854px';} else { vizElement.style.width='100%';vizElement.style.height='1877px';}                     var scriptElement = document.createElement('script');                    scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';                    vizElement.parentNode.insertBefore(scriptElement, vizElement);                </script>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      function switchTab(tabId) {
+        const viewMain = document.getElementById('viewMain');
+        const viewTableau = document.getElementById('viewTableau');
+        const btnMain = document.getElementById('tabBtnMain');
+        const btnTableau = document.getElementById('tabBtnTableau');
+
+        if (tabId === 'main') {
+          viewMain.classList.remove('hidden');
+          viewTableau.classList.add('hidden');
+          
+          btnMain.className = "px-6 py-2.5 rounded-xl font-display font-semibold text-sm transition-all bg-gradient-to-r from-pastel-green to-pastel-blue text-black shadow-lg shadow-pastel-green/20 flex items-center gap-2";
+          btnTableau.className = "px-6 py-2.5 rounded-xl font-display font-semibold text-sm transition-all glass-card hover:bg-white/10 text-slate-300 flex items-center gap-2 border border-transparent hover:border-white/10";
+        } else {
+          viewMain.classList.add('hidden');
+          viewTableau.classList.remove('hidden');
+
+          btnTableau.className = "px-6 py-2.5 rounded-xl font-display font-semibold text-sm transition-all bg-gradient-to-r from-pastel-green to-pastel-blue text-black shadow-lg shadow-pastel-green/20 flex items-center gap-2";
+          btnMain.className = "px-6 py-2.5 rounded-xl font-display font-semibold text-sm transition-all glass-card hover:bg-white/10 text-slate-300 flex items-center gap-2 border border-transparent hover:border-white/10";
+        }
+      }
+    </script>
   </main>
 
   <!-- App Logic -->
